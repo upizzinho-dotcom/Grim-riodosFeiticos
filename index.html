@@ -1,0 +1,849 @@
+
+
+<!DOCTYPE html>
+
+<html lang="pt-PT">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>O Grimório de Feitiços</title>
+
+<style>
+
+:root {
+
+  --bg: #10131c;
+
+  --panel: #1b2230;
+
+  --gold: #e4c27a;
+
+  --muted: #aab3c3;
+
+  --line: #364155;
+
+  --white: #f4f1e9;
+
+}
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  background: radial-gradient(ellipse at 50% -20%, #2c3952, transparent 55%), var(--bg);
+
+  color: var(--white);
+
+  font: 16px/1.5 system-ui, Arial, sans-serif;
+
+}
+
+header {
+
+  text-align: center;
+
+  padding: 44px 18px 26px;
+
+}
+
+.eyebrow {
+
+  letter-spacing: .22em;
+
+  text-transform: uppercase;
+
+  color: var(--gold);
+
+  font-size: 12px;
+
+}
+
+h1 {
+
+  font: clamp(34px, 6vw, 56px) Georgia, serif;
+
+  color: #f5e4bd;
+
+  margin: 12px 0;
+
+}
+
+header p {
+
+  max-width: 720px;
+
+  color: var(--muted);
+
+  margin: auto;
+
+}
+
+main {
+
+  max-width: 1100px;
+
+  margin: auto;
+
+  padding: 0 18px 60px;
+
+}
+
+.sticky {
+
+  position: sticky;
+
+  top: 0;
+
+  background: linear-gradient(var(--bg) 82%, transparent);
+
+  padding: 12px 0;
+
+  z-index: 5;
+
+}
+
+input {
+
+  width: 100%;
+
+  padding: 16px;
+
+  border: 1px solid #59647a;
+
+  border-radius: 12px;
+
+  background: #111827;
+
+  color: white;
+
+  font-size: 17px;
+
+  outline: none;
+
+}
+
+input:focus {
+
+  border-color: var(--gold);
+
+  box-shadow: 0 0 0 3px #e4c27a22;
+
+}
+
+.filters {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin: 10px 0;
+
+}
+
+button {
+
+  background: var(--panel);
+
+  border: 1px solid var(--line);
+
+  color: #c6cedb;
+
+  padding: 7px 11px;
+
+  border-radius: 20px;
+
+  cursor: pointer;
+
+}
+
+button.active {
+
+  border-color: var(--gold);
+
+  background: #493c25;
+
+  color: #ffe9b7;
+
+}
+
+.meta {
+
+  font-size: 13px;
+
+  color: var(--muted);
+
+  padding: 3px 2px 12px;
+
+}
+
+.grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+
+  gap: 12px;
+
+}
+
+article {
+
+  background: linear-gradient(145deg, #202a3a, #171d29);
+
+  border: 1px solid var(--line);
+
+  border-radius: 13px;
+
+  padding: 15px;
+
+  min-height: 145px;
+
+}
+
+article[hidden] {
+
+  display: none;
+
+}
+
+h2 {
+
+  font: 21px Georgia, serif;
+
+  color: #f0d79f;
+
+  margin: 0 0 7px;
+
+}
+
+article p {
+
+  margin: 0 0 12px;
+
+  color: #e0e4eb;
+
+}
+
+.foot {
+
+  font-size: 11px;
+
+  color: #9daac0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 8px;
+
+  flex-wrap: wrap;
+
+}
+
+.empty {
+
+  padding: 38px;
+
+  text-align: center;
+
+  color: var(--muted);
+
+  grid-column: 1/-1;
+
+}
+
+footer {
+
+  border-top: 1px solid var(--line);
+
+  margin-top: 30px;
+
+  padding-top: 18px;
+
+  color: var(--muted);
+
+  font-size: 13px;
+
+}
+
+a { color: var(--gold); }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="eyebrow">Arquivo mágico • Hogwarts</div>
+
+  <h1>O Grimório de Feitiços</h1>
+
+  <p>
+
+    Pesquisa pelo nome, pela utilidade ou pela categoria.
+
+    Exemplos: luz, água, cura, proteção ou desarmar.
+
+  </p>
+
+</header>
+
+<main>
+
+<div class="sticky">
+
+  <input
+
+    id="search"
+
+    type="search"
+
+    placeholder="🔎 Procurar um feitiço ou utilidade..."
+
+    autocomplete="off"
+
+  >
+
+  <div class="filters" id="filters"></div>
+
+  <div class="meta" id="count"></div>
+
+</div>
+
+<section class="grid" id="results"></section>
+
+<footer>
+
+  Catálogo de referência com feitiços de livros, filmes e jogos.
+
+  As origens estão identificadas em cada entrada.
+
+  <br><br>
+
+  Fontes:
+
+  <a href="https://www.harrypotter.com/fact-file/spells">Wizarding World</a> ·
+
+  <a href="https://www.hp-lexicon.org/spells-and-potions/">Harry Potter Lexicon</a>
+
+</footer>
+
+</main>
+
+<script>
+
+const spells = [
+
+["Aberto","Encantamento","Abre objetos, como portas.","Animais Fantásticos"],
+
+["Accio","Encantamento","Atrai um objeto até ao feiticeiro.","Livros"],
+
+["Age Line","Encantamento","Cria uma linha que impede a passagem de quem não tem a idade exigida.","Livros"],
+
+["Aguamenti","Encantamento","Produz um jato de água pela varinha.","Livros"],
+
+["Alarte Ascendare","Encantamento","Lança o alvo para o ar.","Filmes"],
+
+["Alohomora","Encantamento","Destranca portas e janelas fechadas à chave.","Livros"],
+
+["Amato Animo Animato Animagus","Transfiguração","Fórmula usada no ritual de transformação em Animago.","Livros"],
+
+["Anapneo","Feitiço de cura","Desobstrui as vias respiratórias de alguém.","Livros"],
+
+["Anteoculatia","Azaração","Faz crescer hastes semelhantes a chifres na cabeça do alvo.","Jogos"],
+
+["Anti-Cheating Spell","Encantamento","Impede batota em exames.","Livros"],
+
+["Aparecium","Encantamento","Revela tinta invisível.","Livros"],
+
+["Apparate","Magia de transporte","Permite desaparecer de um local e surgir noutro.","Livros"],
+
+["Appare Vestigium","Encantamento","Revela vestígios de atividade mágica recente.","Animais Fantásticos"],
+
+["Aqua Eructo","Encantamento","Dispara um jato de água.","Jogos"],
+
+["Arania Exumai","Encantamento","Afasta aranhas.","Filmes e jogos"],
+
+["Arresto Momentum","Encantamento","Abranda a queda ou o movimento de um alvo.","Filmes"],
+
+["Avada Kedavra","Maldição imperdoável","Causa a morte da vítima.","Livros e filmes"],
+
+["Avenseguim","Encantamento","Transforma um objeto num meio de rastrear alguém.","Animais Fantásticos"],
+
+["Avifors","Transfiguração","Transforma pequenos objetos em aves.","Jogos"],
+
+["Avis","Conjuração","Conjura pequenos pássaros.","Livros"],
+
+["Babbling Curse","Maldição","Faz a vítima falar disparates.","Livros"],
+
+["Baubillious","Encantamento","Produz um raio de luz branca.","Jogo de cartas"],
+
+["Bluebell Flames","Encantamento","Cria chamas azuis controláveis.","Jogo de cartas"],
+
+["Bombarda","Feitiço","Provoca uma explosão.","Filmes"],
+
+["Bombarda Maxima","Encantamento","Provoca uma explosão de grande dimensão.","Filmes"],
+
+["Brackium Emendo","Feitiço de cura","É usado numa tentativa de reparar ossos partidos; a tentativa de Lockhart corre mal.","Filmes"],
+
+["Bubble-Head Charm","Encantamento","Cria uma bolha de ar respirável à volta da cabeça.","Livros"],
+
+["Calvorio","Maldição","Faz o alvo perder o cabelo.","Jogos LEGO"],
+
+["Cantis","Azaração","Faz o alvo cantar involuntariamente.","Jogos LEGO"],
+
+["Carpe Retractum","Encantamento","Dispara uma corda mágica que puxa objetos ou pessoas.","Jogos"],
+
+["Caterwauling Charm","Encantamento","Emite um grito de alarme quando alguém entra numa área protegida.","Livros"],
+
+["Cave Inimicum","Proteção","Ajuda a proteger uma área contra inimigos.","Livros"],
+
+["Cheering Charm","Encantamento","Deixa o alvo muito feliz.","Livros"],
+
+["Cistem Aperio","Encantamento","Abre baús e caixas.","Animais Fantásticos"],
+
+["Colloportus","Encantamento","Tranca magicamente uma porta.","Livros"],
+
+["Colloshoo","Azaração","Cola os sapatos do alvo ao chão.","Jogos"],
+
+["Colovaria","Encantamento","Muda a cor de um objeto.","Livros"],
+
+["Confringo","Maldição","Faz o alvo explodir.","Livros"],
+
+["Confundo","Encantamento","Confunde ou desorienta o alvo.","Livros"],
+
+["Conjunctivitis Curse","Maldição","Afeta os olhos e prejudica a visão.","Livros"],
+
+["Crucio","Maldição imperdoável","Provoca dor extrema na vítima.","Livros e filmes"],
+
+["Cushioning Charm","Encantamento","Cria uma superfície amortecida; é usado em vassouras.","Livros"],
+
+["Defodio","Encantamento","Escava ou abre caminho através de materiais, como pedra.","Livros"],
+
+["Deletrius","Contra-feitiço","Apaga a imagem produzida por Prior Incantato.","Livros"],
+
+["Densaugeo","Azaração","Faz crescer os dentes da vítima.","Livros"],
+
+["Deprimo","Feitiço","Provoca uma explosão descendente, podendo abrir um buraco no chão.","Livros"],
+
+["Depulso","Encantamento","Empurra objetos para longe de quem lança o feitiço.","Jogos"],
+
+["Descendo","Feitiço","Faz um objeto descer ou cair.","Livros"],
+
+["Diffindo","Encantamento","Corta ou divide o alvo.","Livros"],
+
+["Disillusionment Charm","Encantamento","Camufla o alvo, fazendo-o misturar-se com o ambiente.","Livros"],
+
+["Dissendium","Encantamento","Abre uma passagem secreta específica em Hogwarts.","Livros"],
+
+["Drought Charm","Encantamento","Seca pequenas quantidades de água.","Livros"],
+
+["Duro","Transfiguração","Transforma o alvo em pedra.","Livros"],
+
+["Engorgio","Encantamento","Aumenta o tamanho do alvo.","Livros"],
+
+["Episkey","Feitiço de cura","Trata ferimentos ligeiros.","Livros"],
+
+["Erecto","Feitiço","Ergue ou monta estruturas, como uma tenda.","Livros"],
+
+["Evanesco","Transfiguração","Faz desaparecer um objeto.","Livros"],
+
+["Expecto Patronum","Encantamento","Conjura um Patrono, usado para repelir Dementadores.","Livros e filmes"],
+
+["Expelliarmus","Encantamento","Desarma o adversário, normalmente fazendo-o largar a varinha.","Livros e filmes"],
+
+["Expulso","Maldição","Provoca uma explosão no alvo.","Livros"],
+
+["Ferula","Feitiço de cura","Conjura ligaduras e uma tala.","Livros"],
+
+["Fianto Duri","Encantamento","Reforça feitiços de proteção já lançados.","Filmes"],
+
+["Fidelius Charm","Encantamento","Esconde um segredo dentro da alma de um Guardião do Segredo.","Livros"],
+
+["Fiendfyre","Maldição","Cria fogo amaldiçoado extremamente destrutivo e difícil de controlar.","Livros e filmes"],
+
+["Finestra","Encantamento","Parte vidro.","Animais Fantásticos"],
+
+["Finite","Contra-feitiço","Cancela um feitiço ativo próximo.","Livros"],
+
+["Finite Incantatem","Contra-feitiço","Termina ou neutraliza efeitos mágicos.","Livros"],
+
+["Flagrante Curse","Maldição","Faz objetos queimarem quem lhes toca.","Livros"],
+
+["Flagrate","Encantamento","Permite desenhar ou escrever no ar com marcas de fogo.","Livros"],
+
+["Flame-Freezing Charm","Encantamento","Faz as chamas parecerem frias para a pessoa protegida.","Livros"],
+
+["Flipendo","Feitiço","Empurra ou derruba o alvo.","Jogos"],
+
+["Flying Charm","Encantamento","Permite que vassouras voem.","Livros"],
+
+["Fumos","Encantamento","Cria uma nuvem de fumo defensiva.","Jogos"],
+
+["Furnunculus","Azaração","Faz aparecer furúnculos no alvo.","Livros"],
+
+["Geminio","Encantamento","Cria uma cópia de um objeto.","Livros"],
+
+["Glacius","Feitiço","Congela o alvo.","Jogos"],
+
+["Glisseo","Encantamento","Transforma uma escadaria numa superfície deslizante.","Livros e filmes"],
+
+["Gripping Charm","Encantamento","Melhora a aderência a um objeto.","Livros"],
+
+["Harmonia Nectere Passus","Encantamento","Repara um Armário Desaparecedor.","Livros"],
+
+["Herbivicus","Encantamento","Acelera o crescimento de plantas.","Jogos"],
+
+["Homenum Revelio","Encantamento","Revela a presença de pessoas escondidas nas proximidades.","Livros"],
+
+["Homonculous Charm","Encantamento","Permite acompanhar os movimentos de pessoas num mapa.","Livros"],
+
+["Immobulus","Encantamento","Imobiliza o alvo.","Filmes"],
+
+["Impedimenta","Azaração","Abranda ou impede o avanço do alvo.","Livros"],
+
+["Imperio","Maldição imperdoável","Coloca a vítima sob controlo de quem lançou a maldição.","Livros e filmes"],
+
+["Imperturbable Charm","Encantamento","Impede observação ou escuta através de um objeto protegido.","Livros"],
+
+["Impervius","Encantamento","Torna uma superfície repelente à água.","Livros"],
+
+["Incarcerous","Conjuração","Conjura cordas para prender o alvo.","Livros e filmes"],
+
+["Incendio","Feitiço","Produz fogo.","Livros e filmes"],
+
+["Intruder Charm","Encantamento","Deteta intrusos numa área protegida e alerta o lançador.","Livros"],
+
+["Jelly-Legs Jinx","Azaração","Faz as pernas do alvo tremerem e cederem.","Livros"],
+
+["Knee-Reversal Hex","Azaração","Faz os joelhos do alvo virarem-se ao contrário.","Livros"],
+
+["Langlock","Azaração","Cola a língua do alvo ao céu da boca.","Livros"],
+
+["Lapifors","Transfiguração","Transforma o alvo num coelho.","Jogos"],
+
+["Legilimens","Feitiço","Permite penetrar na mente de outra pessoa e aceder a pensamentos ou memórias.","Livros e filmes"],
+
+["Levicorpus","Feitiço","Suspende a vítima no ar pelos tornozelos.","Livros"],
+
+["Levioso","Encantamento","Faz o alvo levitar.","Hogwarts Legacy"],
+
+["Liberacorpus","Contra-feitiço","Reverte o efeito de Levicorpus.","Livros"],
+
+["Locomotor","Encantamento","Faz um objeto mover-se pelo ar sob orientação do lançador.","Livros"],
+
+["Locomotor Mortis","Azaração","Prende as pernas do alvo, impedindo-o de andar normalmente.","Livros"],
+
+["Lumos","Encantamento","Acende uma luz na ponta da varinha.","Livros e filmes"],
+
+["Lumos Duo","Encantamento","Produz um feixe de luz concentrado.","Jogos"],
+
+["Lumos Maxima","Encantamento","Produz uma luz muito intensa.","Filmes"],
+
+["Lumos Solem","Encantamento","Produz uma luz intensa semelhante à luz solar.","Filmes"],
+
+["Meteolojinx Recanto","Contra-feitiço","Reverte efeitos mágicos que provocam alterações meteorológicas.","Livros"],
+
+["Mimblewimble","Maldição","Embaraça a língua do alvo, dificultando a fala.","Livros"],
+
+["Mobili corpus","Encantamento","Move um corpo humano como se fosse transportado magicamente.","Livros"],
+
+["Mobiliarbus","Encantamento","Move objetos de madeira pelo ar.","Livros"],
+
+["Morsmordre","Feitiço","Conjura a Marca Negra no céu.","Livros"],
+
+["Muffliato","Encantamento","Enche os ouvidos de pessoas próximas com um zumbido para abafar conversas.","Livros"],
+
+["Nebulus","Encantamento","Cria nevoeiro denso numa área.","Animais Fantásticos"],
+
+["Nox","Contra-feitiço","Apaga a luz produzida por Lumos.","Livros e filmes"],
+
+["Obliviate","Encantamento","Apaga ou altera memórias.","Livros e filmes"],
+
+["Obscuro","Conjuração","Conjura uma venda sobre os olhos do alvo.","Livros"],
+
+["Oculus Reparo","Encantamento","Repara óculos partidos.","Filmes"],
+
+["Oppugno","Feitiço","Faz objetos ou criaturas conjurados atacarem um alvo.","Livros"],
+
+["Orchideous","Conjuração","Conjura um ramo de flores.","Livros"],
+
+["Pack","Encantamento","Faz as malas ou uma arca automaticamente.","Livros"],
+
+["Partis Temporus","Encantamento","Abre temporariamente uma passagem numa barreira ou parede de fogo.","Filmes"],
+
+["Periculum","Encantamento","Dispara faíscas vermelhas como sinal de socorro.","Filmes e jogos"],
+
+["Petrificus Totalus","Feitiço","Imobiliza o corpo inteiro da vítima.","Livros e filmes"],
+
+["Piertotum Locomotor","Encantamento","Dá vida a estátuas e armaduras.","Livros e filmes"],
+
+["Point Me","Encantamento","Faz a varinha apontar para norte, como uma bússola.","Livros"],
+
+["Portus","Encantamento","Transforma um objeto numa Chave de Portal.","Livros"],
+
+["Prior Incantato","Feitiço","Revela o último feitiço lançado por uma varinha.","Livros"],
+
+["Protego","Encantamento de proteção","Cria um escudo mágico contra feitiços e ataques.","Livros e filmes"],
+
+["Protego Horribilis","Encantamento de proteção","Cria uma proteção contra magia negra poderosa.","Livros"],
+
+["Protego Maxima","Encantamento de proteção","Versão reforçada do escudo Protego.","Filmes"],
+
+["Protego Totalum","Encantamento de proteção","Protege uma área inteira.","Livros"],
+
+["Quietus","Contra-feitiço","Reduz o volume amplificado por Sonorus.","Livros"],
+
+["Reducio","Encantamento","Reduz o tamanho de um alvo aumentado magicamente.","Livros"],
+
+["Reducto","Maldição","Destrói ou desfaz objetos sólidos.","Livros e filmes"],
+
+["Relashio","Azaração","Obriga o alvo a largar aquilo que está a segurar.","Livros"],
+
+["Rennervate","Encantamento","Reanima uma pessoa inconsciente; também conhecido como Ennervate.","Livros e filmes"],
+
+["Reparo","Encantamento","Repara um objeto partido ou danificado.","Livros e filmes"],
+
+["Repello Inimicum","Encantamento de proteção","Afasta inimigos de uma fronteira protegida.","Filmes"],
+
+["Repello Muggletum","Encantamento de proteção","Afasta Muggles de um local mágico.","Livros"],
+
+["Revelio","Encantamento","Revela objetos, pessoas ou propriedades mágicas escondidas.","Jogos"],
+
+["Riddikulus","Encantamento","Transforma um Boggart numa forma ridícula, enfraquecendo-o.","Livros e filmes"],
+
+["Salvio Hexia","Encantamento de proteção","Protege uma área contra azarações.","Livros"],
+
+["Scourgify","Encantamento","Limpa um objeto ou superfície.","Livros"],
+
+["Sectumsempra","Feitiço das trevas","Provoca cortes profundos no alvo.","Livros"],
+
+["Serpensortia","Conjuração","Conjura uma serpente a partir da varinha.","Livros e filmes"],
+
+["Silencio","Encantamento","Retira a capacidade de falar ou produzir som ao alvo.","Livros"],
+
+["Slugulus Eructo","Maldição","Faz a vítima vomitar lesmas.","Filmes"],
+
+["Sonorus","Encantamento","Amplifica a voz de quem o lança.","Livros"],
+
+["Specialis Revelio","Encantamento","Revela propriedades especiais ou encantamentos de um objeto.","Livros"],
+
+["Stinging Jinx","Azaração","Provoca ardor e irritação na pele do alvo.","Livros"],
+
+["Stupefy","Feitiço","Atordoa ou incapacita o alvo.","Livros e filmes"],
+
+["Surgito","Contra-feitiço","Remove um encantamento de paixão ou infatuamento.","Animais Fantásticos"],
+
+["Switching Spell","Transfiguração","Troca dois objetos de lugar.","Livros"],
+
+["Taboo","Azaração","Enfeitiça uma palavra para revelar a localização de quem a pronuncia.","Livros"],
+
+["Tarantallegra","Azaração","Faz as pernas do alvo dançarem descontroladamente.","Livros"],
+
+["Tergeo","Encantamento","Remove substâncias como sangue ou sujidade de uma superfície.","Livros"],
+
+["Unbreakable Vow","Encantamento","Liga duas pessoas a um juramento mágico cuja quebra causa a morte de quem o quebra.","Livros"],
+
+["Undetectable Extension Charm","Encantamento","Aumenta o espaço interior de um recipiente sem alterar o exterior.","Livros"],
+
+["Vera Verto","Transfiguração","Transforma um animal num cálice.","Filmes"],
+
+["Verdimillious","Encantamento","Dispara energia verde e pode revelar objetos ocultos por magia negra.","Jogos"],
+
+["Vipera Evanesca","Encantamento","Faz desaparecer uma serpente conjurada.","Filmes"],
+
+["Vulnera Sanentur","Feitiço de cura","Fecha feridas e reduz hemorragias; usado contra os efeitos de Sectumsempra.","Filmes"],
+
+["Waddiwasi","Encantamento","Dispara um pequeno objeto a grande velocidade.","Livros"],
+
+["Wingardium Leviosa","Encantamento","Faz objetos levitarem.","Livros e filmes"]
+
+];
+
+// Normaliza o texto para pesquisar sem acentos.
+
+function normalizar(texto) {
+
+  return texto
+
+    .normalize("NFD")
+
+    .replace(/[\u0300-\u036f]/g, "")
+
+    .toLowerCase()
+
+    .trim();
+
+}
+
+const search = document.getElementById("search");
+
+const results = document.getElementById("results");
+
+const count = document.getElementById("count");
+
+const filters = document.getElementById("filters");
+
+let categoriaAtual = "Todos";
+
+// Criar os filtros automaticamente.
+
+const categorias = [
+
+  "Todos",
+
+  ...new Set(spells.map(spell => spell[1]))
+
+];
+
+categorias.forEach(categoria => {
+
+  const button = document.createElement("button");
+
+  button.textContent = categoria;
+
+  if (categoria === "Todos") {
+
+    button.classList.add("active");
+
+  }
+
+  button.addEventListener("click", () => {
+
+    categoriaAtual = categoria;
+
+    document.querySelectorAll(".filters button")
+
+      .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderizar();
+
+  });
+
+  filters.appendChild(button);
+
+});
+
+// Criar os cartões.
+
+spells.forEach(spell => {
+
+  const card = document.createElement("article");
+
+  card.dataset.search = normalizar(spell.join(" "));
+
+  card.dataset.category = spell[1];
+
+  const title = document.createElement("h2");
+
+  title.textContent = spell[0];
+
+  const description = document.createElement("p");
+
+  description.textContent = spell[2];
+
+  const footer = document.createElement("div");
+
+  footer.className = "foot";
+
+  const category = document.createElement("span");
+
+  category.textContent = spell[1];
+
+  const origin = document.createElement("span");
+
+  origin.textContent = "Origem: " + spell[3];
+
+  footer.append(category, origin);
+
+  card.append(title, description, footer);
+
+  results.appendChild(card);
+
+});
+
+// Pesquisa e filtragem.
+
+function renderizar() {
+
+  const termo = normalizar(search.value);
+
+  const cards = results.querySelectorAll("article");
+
+  let encontrados = 0;
+
+  cards.forEach(card => {
+
+    const correspondeTexto =
+
+      card.dataset.search.includes(termo);
+
+    const correspondeCategoria =
+
+      categoriaAtual === "Todos" ||
+
+      card.dataset.category === categoriaAtual;
+
+    const mostrar = correspondeTexto && correspondeCategoria;
+
+    card.hidden = !mostrar;
+
+    if (mostrar) encontrados++;
+
+  });
+
+  count.textContent =
+
+    `A mostrar ${encontrados} de ${spells.length} feitiços`;
+
+  let mensagem = document.getElementById("empty");
+
+  if (encontrados === 0) {
+
+    if (!mensagem) {
+
+      mensagem = document.createElement("div");
+
+      mensagem.id = "empty";
+
+      mensagem.className = "empty";
+
+      mensagem.textContent =
+
+        "Não encontrei esse feitiço. Experimenta outra pesquisa!";
+
+      results.appendChild(mensagem);
+
+    }
+
+  } else if (mensagem) {
+
+    mensagem.remove();
+
+  }
+
+}
+
+search.addEventListener("input", renderizar);
+
+// Mostrar todos ao abrir.
+
+renderizar();
+
+</script>
+
+</body>
+
+</html>
